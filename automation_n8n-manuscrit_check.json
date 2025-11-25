@@ -12,7 +12,7 @@
             },
             "type": "n8n-nodes-base.localFileTrigger",
             "typeVersion": 1,
-            "position": [-896, -112],
+            "position": [-1680, -272],
             "id": "930cf7bc-5780-4efa-9863-9ebb6456d769",
             "name": "Local File Trigger"
         },
@@ -23,7 +23,7 @@
             },
             "type": "n8n-nodes-base.readWriteFile",
             "typeVersion": 1,
-            "position": [-224, -16],
+            "position": [-608, -48],
             "id": "057445e1-21b0-4052-b296-667fdb028c43",
             "name": "Read/Write Files from Disk"
         },
@@ -35,7 +35,7 @@
             },
             "type": "n8n-nodes-base.readWriteFile",
             "typeVersion": 1,
-            "position": [-16, -16],
+            "position": [-400, -48],
             "id": "ff0b50a8-306a-441e-9bb6-7193d1c0efec",
             "name": "Read/Write Files from Disk1"
         },
@@ -45,7 +45,7 @@
             },
             "type": "n8n-nodes-base.executeCommand",
             "typeVersion": 1,
-            "position": [192, -16],
+            "position": [-192, -48],
             "id": "8c14e6ec-705f-4d92-bcd5-56eadbbe5b19",
             "name": "Execute Command"
         },
@@ -56,7 +56,7 @@
                 "width": 704
             },
             "type": "n8n-nodes-base.stickyNote",
-            "position": [-288, -64],
+            "position": [-672, -96],
             "typeVersion": 1,
             "id": "77c1eab1-6c37-414f-96df-fc6b54bed2ae",
             "name": "Sticky Note"
@@ -99,8 +99,8 @@
             "name": "Ollama Model",
             "credentials": {
                 "ollamaApi": {
-                    "id": "YOUR_ID_HERE",
-                    "name": "Ollama account"
+                    "id": "YOUR_ID",
+                    "name": "YOUR_account"
                 }
             }
         },
@@ -290,8 +290,8 @@
             "name": "Create a record",
             "credentials": {
                 "airtableTokenApi": {
-                    "id": "YOUR_ID_HERE",
-                    "name": "NAME_AIRTABLE"
+                    "id": "YOUR_ID",
+                    "name": "YOUR_AIRTABLE"
                 }
             }
         },
@@ -331,11 +331,11 @@
         {
             "parameters": {
                 "content": "clean up -  sent to \"selected\"",
-                "height": 464,
-                "width": 704
+                "height": 480,
+                "width": 640
             },
             "type": "n8n-nodes-base.stickyNote",
-            "position": [1632, -704],
+            "position": [1632, -720],
             "typeVersion": 1,
             "id": "6763d44c-ebea-4972-8139-412d9ea0f405",
             "name": "Sticky Note1"
@@ -405,13 +405,13 @@
             },
             "type": "n8n-nodes-base.airtable",
             "typeVersion": 2.1,
-            "position": [0, 240],
+            "position": [-400, 208],
             "id": "711f2776-3264-4e3e-8214-a7bcc2deee8e",
             "name": "Create a record1",
             "credentials": {
                 "airtableTokenApi": {
-                    "id": "YOUR_ID_HERE",
-                    "name": "NAME_AIRTABLE"
+                    "id": "YOUR_ID",
+                    "name": "YOUR_AIRTABLE"
                 }
             }
         },
@@ -421,7 +421,7 @@
             },
             "type": "n8n-nodes-base.code",
             "typeVersion": 2,
-            "position": [-240, 240],
+            "position": [-592, 208],
             "id": "99413747-75cc-4eb7-b292-47e29510ed29",
             "name": "Code in JavaScript4"
         },
@@ -451,7 +451,7 @@
             },
             "type": "n8n-nodes-base.if",
             "typeVersion": 2.2,
-            "position": [1248, -304],
+            "position": [1248, -352],
             "id": "11b296ee-7b52-4306-8257-66c47b6b4acb",
             "name": "If charcount > 10.000"
         },
@@ -502,7 +502,7 @@
             },
             "type": "n8n-nodes-base.if",
             "typeVersion": 2.2,
-            "position": [-656, -112],
+            "position": [-1536, -272],
             "id": "2b5325bc-cee7-4d32-989c-48032ea45448",
             "name": "is pdf ?"
         },
@@ -515,6 +515,163 @@
             "position": [592, -464],
             "id": "bd7f5a4b-8dee-4ee0-827f-b57f048ee6db",
             "name": "put in json format"
+        },
+        {
+            "parameters": {
+                "operation": "search",
+                "base": {
+                    "__rl": true,
+                    "value": "appDay8iLOeCBSol1",
+                    "mode": "list",
+                    "cachedResultName": "Manuscrits",
+                    "cachedResultUrl": "https://airtable.com/appDay8iLOeCBSol1"
+                },
+                "table": {
+                    "__rl": true,
+                    "value": "tblUXoSfGFSW9PpDS",
+                    "mode": "list",
+                    "cachedResultName": "acceptés",
+                    "cachedResultUrl": "https://airtable.com/appDay8iLOeCBSol1/tblUXoSfGFSW9PpDS"
+                },
+                "filterByFormula": "={nom_fichier} = '{{$json.name}}'",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.airtable",
+            "typeVersion": 2.1,
+            "position": [-1152, -592],
+            "id": "f5b046b4-6114-4297-a954-a6d8093d9395",
+            "name": "Search records",
+            "alwaysOutputData": true,
+            "credentials": {
+                "airtableTokenApi": {
+                    "id": "YOUR_ID",
+                    "name": "YOUR_AIRTABLE"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "content": "#### save into airtable",
+                "height": 192,
+                "width": 432,
+                "color": 3
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [-640, 160],
+            "typeVersion": 1,
+            "id": "62450945-5f2a-4452-9aea-4a1e869d5fa1",
+            "name": "Sticky Note2"
+        },
+        {
+            "parameters": {
+                "content": "#### save into airtable",
+                "height": 192,
+                "width": 224,
+                "color": 3
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [1664, -672],
+            "typeVersion": 1,
+            "id": "297e1182-a765-4c00-9962-1502bd77e211",
+            "name": "Sticky Note3"
+        },
+        {
+            "parameters": {
+                "jsCode": "const path = $input.first().json.path\nconst name = path.split(`/`)[3]\n  return[{name}]"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [-1312, -592],
+            "id": "43545fb3-10ef-41db-9533-3bdb4202304e",
+            "name": "Code in JavaScript"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 2
+                    },
+                    "conditions": [
+                        {
+                            "id": "3a769838-05d5-4796-bea6-385f94431168",
+                            "leftValue": "={{ $('Search records').item.json.isEmpty() }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "true",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.2,
+            "position": [-992, -592],
+            "id": "3e82f3ac-41f7-47a3-9e15-f2057f0d3878",
+            "name": "If"
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.2,
+            "position": [-688, -592],
+            "id": "9733035f-94d3-4e2c-b3f6-39c185c4ba7a",
+            "name": "Merge1"
+        },
+        {
+            "parameters": {
+                "jsCode": "const json = $(\"Merge1\")\n\nreturn [{\n  \"event\" : json.last().json.event,\n  \"path\" : json.last().json.path\n}]"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [-544, -592],
+            "id": "9b311b1a-12d4-4e78-b742-b44cc706e62c",
+            "name": "Code in JavaScript2"
+        },
+        {
+            "parameters": {
+                "content": "#### check if pdf already in airtable",
+                "height": 208,
+                "width": 480,
+                "color": 3
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [-1360, -656],
+            "typeVersion": 1,
+            "id": "1aa2a3be-2ae2-491e-be66-90dfcf1ca780",
+            "name": "Sticky Note4"
+        },
+        {
+            "parameters": {
+                "content": "#### keep original data",
+                "height": 208,
+                "width": 336,
+                "color": 7
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [-736, -640],
+            "typeVersion": 1,
+            "id": "988da2eb-5547-44a7-a6de-af9a86348c1c",
+            "name": "Sticky Note5"
+        },
+        {
+            "parameters": {
+                "content": "#### data process",
+                "height": 656,
+                "width": 1408,
+                "color": 6
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [-304, -832],
+            "typeVersion": 1,
+            "id": "1b7d5c4b-c633-43c2-95aa-456faa66cb70",
+            "name": "Sticky Note6"
         }
     ],
     "pinData": {},
@@ -713,9 +870,14 @@
             "main": [
                 [
                     {
-                        "node": "Read/Write Files from Disk2",
+                        "node": "Code in JavaScript",
                         "type": "main",
                         "index": 0
+                    },
+                    {
+                        "node": "Merge1",
+                        "type": "main",
+                        "index": 1
                     }
                 ],
                 [
@@ -742,16 +904,72 @@
                     }
                 ]
             ]
+        },
+        "Search records": {
+            "main": [
+                [
+                    {
+                        "node": "If",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript": {
+            "main": [
+                [
+                    {
+                        "node": "Search records",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "If": {
+            "main": [
+                [
+                    {
+                        "node": "Merge1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                []
+            ]
+        },
+        "Merge1": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript2": {
+            "main": [
+                [
+                    {
+                        "node": "Read/Write Files from Disk2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
         }
     },
     "active": false,
     "settings": {
         "executionOrder": "v1"
     },
-    "versionId": "ef0ae0cd-949f-4112-8988-10f94502955b",
+    "versionId": "040cf30d-9195-4071-8204-47bf6a476036",
     "meta": {
         "templateCredsSetupCompleted": true,
-        "instanceId": "YOUR_ID_HERE"
+        "instanceId": "ee6b7bd2adfeebe55ff02f71fc0385488a2efe66c3f691f597bec6abaaaefe40"
     },
     "id": "rsfEpS3z8LdYLZVL",
     "tags": []
