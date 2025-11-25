@@ -1,0 +1,758 @@
+{
+    "name": "manuscrit-check",
+    "nodes": [
+        {
+            "parameters": {
+                "triggerOn": "folder",
+                "path": "/data/n8n-files",
+                "events": ["add"],
+                "options": {
+                    "usePolling": true
+                }
+            },
+            "type": "n8n-nodes-base.localFileTrigger",
+            "typeVersion": 1,
+            "position": [-896, -112],
+            "id": "930cf7bc-5780-4efa-9863-9ebb6456d769",
+            "name": "Local File Trigger"
+        },
+        {
+            "parameters": {
+                "fileSelector": "={{ $json.path }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.readWriteFile",
+            "typeVersion": 1,
+            "position": [-224, -16],
+            "id": "057445e1-21b0-4052-b296-667fdb028c43",
+            "name": "Read/Write Files from Disk"
+        },
+        {
+            "parameters": {
+                "operation": "write",
+                "fileName": "=/data/n8n-rejected/{{ $json.fileName }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.readWriteFile",
+            "typeVersion": 1,
+            "position": [-16, -16],
+            "id": "ff0b50a8-306a-441e-9bb6-7193d1c0efec",
+            "name": "Read/Write Files from Disk1"
+        },
+        {
+            "parameters": {
+                "command": "=rm /data/n8n-files/{{ $('Read/Write Files from Disk').item.json.fileName }}"
+            },
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [192, -16],
+            "id": "8c14e6ec-705f-4d92-bcd5-56eadbbe5b19",
+            "name": "Execute Command"
+        },
+        {
+            "parameters": {
+                "content": "#### not the right format - sent to \"refused\"",
+                "height": 464,
+                "width": 704
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [-288, -64],
+            "typeVersion": 1,
+            "id": "77c1eab1-6c37-414f-96df-fc6b54bed2ae",
+            "name": "Sticky Note"
+        },
+        {
+            "parameters": {
+                "operation": "pdf",
+                "binaryPropertyName": "=data",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1.1,
+            "position": [-48, -592],
+            "id": "e052f2e0-11f5-4a48-b82f-bc11af3804a0",
+            "name": "Extract from File",
+            "retryOnFail": true,
+            "maxTries": 2
+        },
+        {
+            "parameters": {
+                "fileSelector": "={{ $json.path }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.readWriteFile",
+            "typeVersion": 1,
+            "position": [-256, -592],
+            "id": "dffb31f3-28ad-42cc-9147-c97a0908e200",
+            "name": "Read/Write Files from Disk2",
+            "alwaysOutputData": true
+        },
+        {
+            "parameters": {
+                "model": "phi3:mini",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmOllama",
+            "typeVersion": 1,
+            "position": [288, -288],
+            "id": "962f367e-f6ca-44d8-9633-15841d80c4bc",
+            "name": "Ollama Model",
+            "credentials": {
+                "ollamaApi": {
+                    "id": "YOUR_ID_HERE",
+                    "name": "Ollama account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=  Analyse cet extrait de manuscrit {{ $json.text }} et trouve :\n  1. Le nom de l'auteur (cherche dans tout le document)\n  2. Le genre littéraire (roman, nouvelle, essai, polar, SF, fantasy, etc.)\n  3. Le titre s'il est mentionné\n\n  Réponds UNIQUEMENT en JSON BRUT :\n  {\"auteur\": \"...\", \"genre\": \"...\", \"titre\": \"...\"}",
+                "batching": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.7,
+            "position": [288, -464],
+            "id": "2674509c-21a8-4f2c-bd7b-a425544ca38e",
+            "name": "Basic LLM Chain1"
+        },
+        {
+            "parameters": {
+                "numberInputs": 3
+            },
+            "type": "n8n-nodes-base.merge",
+            "typeVersion": 3.2,
+            "position": [752, -640],
+            "id": "a4c880af-990a-4ebc-a83b-1f25e209b6f4",
+            "name": "Merge"
+        },
+        {
+            "parameters": {
+                "jsCode": "const text = $json.text || \"\";\n\n// On garde seulement les 5000 premiers caractères\nconst truncated = text.substring(0, 5000);\n\nreturn [\n  {\n    json: {\n      originalLength: text.length,\n      truncatedLength: truncated.length,\n      text: truncated\n    }\n  }\n];\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [112, -464],
+            "id": "1973f76f-e436-4814-a549-1f428e452198",
+            "name": "Code in JavaScript1"
+        },
+        {
+            "parameters": {
+                "operation": "create",
+                "base": {
+                    "__rl": true,
+                    "value": "appDay8iLOeCBSol1",
+                    "mode": "list",
+                    "cachedResultName": "Manuscrits",
+                    "cachedResultUrl": "https://airtable.com/appDay8iLOeCBSol1"
+                },
+                "table": {
+                    "__rl": true,
+                    "value": "tblUXoSfGFSW9PpDS",
+                    "mode": "list",
+                    "cachedResultName": "acceptés",
+                    "cachedResultUrl": "https://airtable.com/appDay8iLOeCBSol1/tblUXoSfGFSW9PpDS"
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "nombre de caractères": "={{ $json.charCount }}",
+                        "nombre de mots": "={{ $json.wordCount }}",
+                        "nombre de pages estimé": "={{ $json.estimatedPages }}",
+                        "Titre": "={{ $json.title }}",
+                        "Auteur": "={{ $json.author }}",
+                        "genre": "={{ $json.genre }}",
+                        "langue": "={{ $json.language }}",
+                        "nom_fichier": "={{ $json.fileName }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "id",
+                            "displayName": "id",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": true
+                        },
+                        {
+                            "id": "created_at",
+                            "displayName": "created_at",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "dateTime",
+                            "readOnly": false,
+                            "removed": true
+                        },
+                        {
+                            "id": "nom_fichier",
+                            "displayName": "nom_fichier",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "Titre",
+                            "displayName": "Titre",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "Auteur",
+                            "displayName": "Auteur",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "genre",
+                            "displayName": "genre",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "langue",
+                            "displayName": "langue",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "nombre de caractères",
+                            "displayName": "nombre de caractères",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "number",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "nombre de mots",
+                            "displayName": "nombre de mots",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "number",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "nombre de pages estimé",
+                            "displayName": "nombre de pages estimé",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "number",
+                            "readOnly": false,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.airtable",
+            "typeVersion": 2.1,
+            "position": [1696, -640],
+            "id": "93d4ef7b-f82b-498a-99ad-f291f47dd65b",
+            "name": "Create a record",
+            "credentials": {
+                "airtableTokenApi": {
+                    "id": "YOUR_ID_HERE",
+                    "name": "NAME_AIRTABLE"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "fileSelector": "=/data/n8n-files/{{ $json.fileName }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.readWriteFile",
+            "typeVersion": 1,
+            "position": [1696, -432],
+            "id": "bddb2f8e-e3fd-4343-89c5-0050d1643700",
+            "name": "Read/Write Files from Disk4"
+        },
+        {
+            "parameters": {
+                "operation": "write",
+                "fileName": "=/data/n8n-selected/{{ $json.fileName }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.readWriteFile",
+            "typeVersion": 1,
+            "position": [1904, -432],
+            "id": "955e78a5-ae75-49d6-bff1-b5062a5ca6b0",
+            "name": "Read/Write Files from Disk5"
+        },
+        {
+            "parameters": {
+                "command": "=rm /data/n8n-files/{{ $('Read/Write Files from Disk4').item.json.fileName }}"
+            },
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [2096, -432],
+            "id": "aeade409-a27a-4edf-ab4d-bcbcba94fcd2",
+            "name": "Execute Command1"
+        },
+        {
+            "parameters": {
+                "content": "clean up -  sent to \"selected\"",
+                "height": 464,
+                "width": 704
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [1632, -704],
+            "typeVersion": 1,
+            "id": "6763d44c-ebea-4972-8139-412d9ea0f405",
+            "name": "Sticky Note1"
+        },
+        {
+            "parameters": {
+                "operation": "create",
+                "base": {
+                    "__rl": true,
+                    "value": "appDay8iLOeCBSol1",
+                    "mode": "list",
+                    "cachedResultName": "Manuscrits",
+                    "cachedResultUrl": "https://airtable.com/appDay8iLOeCBSol1"
+                },
+                "table": {
+                    "__rl": true,
+                    "value": "tblKlD677r3XvGAFs",
+                    "mode": "list",
+                    "cachedResultName": "refusé",
+                    "cachedResultUrl": "https://airtable.com/appDay8iLOeCBSol1/tblKlD677r3XvGAFs"
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "nom_fichier": "={{ $json.name }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "id",
+                            "displayName": "id",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "nom_fichier",
+                            "displayName": "nom_fichier",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "string",
+                            "readOnly": false,
+                            "removed": false
+                        },
+                        {
+                            "id": "added_at",
+                            "displayName": "added_at",
+                            "required": false,
+                            "defaultMatch": false,
+                            "canBeUsedToMatch": true,
+                            "display": true,
+                            "type": "dateTime",
+                            "readOnly": false,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.airtable",
+            "typeVersion": 2.1,
+            "position": [0, 240],
+            "id": "711f2776-3264-4e3e-8214-a7bcc2deee8e",
+            "name": "Create a record1",
+            "credentials": {
+                "airtableTokenApi": {
+                    "id": "YOUR_ID_HERE",
+                    "name": "NAME_AIRTABLE"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "const path = $input.first().json.path\nconst name =  path.split(`/`)[3]\n\nreturn [{name}]"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [-240, 240],
+            "id": "99413747-75cc-4eb7-b292-47e29510ed29",
+            "name": "Code in JavaScript4"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 2
+                    },
+                    "conditions": [
+                        {
+                            "id": "6761276a-cfdb-4cab-8127-0770a32a9560",
+                            "leftValue": "={{ $json.charCount }}",
+                            "rightValue": 10000,
+                            "operator": {
+                                "type": "number",
+                                "operation": "gt"
+                            }
+                        }
+                    ],
+                    "combinator": "or"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.2,
+            "position": [1248, -304],
+            "id": "11b296ee-7b52-4306-8257-66c47b6b4acb",
+            "name": "If charcount > 10.000"
+        },
+        {
+            "parameters": {
+                "jsCode": "const item = $json;\n// --- Extraction des données --- //\n\nconst fileName = item.info.Title || item.filename || \"inconnu\";\nconst text = item.text || \"\";\nconst language = item.info.Language || \"non détectée\";\nconsole.log(item)\n\nconst charCount = text.length;\n\nconst wordCount = text.trim().split(/\\s+/).filter(Boolean).length;\n\n\n// format 14x21 +/- 2500 caractères par page ici moyenne tous formats à 2000 c/p\nconst charsPerPage = 2000;\nconst estimatedPages = Math.max(1, Math.ceil(charCount / charsPerPage));\n\nreturn [\n  {\n    json: {\n      fileName,\n      language,\n      charCount,\n      wordCount,\n      estimatedPages\n    }\n  }\n];\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [352, -720],
+            "id": "05dee30b-0bb4-466b-8b70-3951e88153c2",
+            "name": "get metadata"
+        },
+        {
+            "parameters": {
+                "jsCode": "const array = items || [];\n\nreturn [\n  {\n    json: {\n      \"fileName\": $('Read/Write Files from Disk2').first().json.fileName,\n      \"language\": array[0].json.language,\n      \"charCount\": array[0].json.charCount,\n      \"wordCount\": array[0].json.wordCount,\n      \"estimatedPages\": array[0].json.estimatedPages,\n      \"author\": array[1].json.auteur,\n      \"genre\": array[1].json.genre,\n      \"title\": array[1].json.titre\n    }\n  }\n]\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [960, -624],
+            "id": "f9d82206-3a96-4021-919e-32d078876345",
+            "name": "setup metada"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 2
+                    },
+                    "conditions": [
+                        {
+                            "id": "0c77b221-a796-41a9-a1bf-1a2a88ba54d9",
+                            "leftValue": "={{ ['.pdf'].some(ext => $json.path.toLowerCase().endsWith(ext)) }}",
+                            "rightValue": "true",
+                            "operator": {
+                                "type": "boolean",
+                                "operation": "true",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "or"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.2,
+            "position": [-656, -112],
+            "id": "2b5325bc-cee7-4d32-989c-48032ea45448",
+            "name": "is pdf ?"
+        },
+        {
+            "parameters": {
+                "jsCode": "// Le node reçoit un tableau d'items\nreturn items.map(item => {\n  // Le texte contient un JSON sous forme de chaîne\n  const raw = item.json.text;\n\n  // On parse la chaîne pour obtenir un JSON réel\n  const data = JSON.parse(raw);\n\n  // On ne garde que les champs désirés\n  return {\n    json: {\n      auteur: data.auteur || \"\",\n      genre: data.genre || \"\",\n      titre: data.titre || \"\"\n    }\n  };\n});\n"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [592, -464],
+            "id": "bd7f5a4b-8dee-4ee0-827f-b57f048ee6db",
+            "name": "put in json format"
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Local File Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "is pdf ?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Read/Write Files from Disk": {
+            "main": [
+                [
+                    {
+                        "node": "Read/Write Files from Disk1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Read/Write Files from Disk1": {
+            "main": [
+                [
+                    {
+                        "node": "Execute Command",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Read/Write Files from Disk2": {
+            "main": [
+                [
+                    {
+                        "node": "Extract from File",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract from File": {
+            "main": [
+                [
+                    {
+                        "node": "Code in JavaScript1",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 2
+                    },
+                    {
+                        "node": "get metadata",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Ollama Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Basic LLM Chain1",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Basic LLM Chain1": {
+            "main": [
+                [
+                    {
+                        "node": "put in json format",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Code in JavaScript1": {
+            "main": [
+                [
+                    {
+                        "node": "Basic LLM Chain1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Merge": {
+            "main": [
+                [
+                    {
+                        "node": "setup metada",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Read/Write Files from Disk4": {
+            "main": [
+                [
+                    {
+                        "node": "Read/Write Files from Disk5",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Read/Write Files from Disk5": {
+            "main": [
+                [
+                    {
+                        "node": "Execute Command1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create a record1": {
+            "main": [[]]
+        },
+        "Code in JavaScript4": {
+            "main": [
+                [
+                    {
+                        "node": "Create a record1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "If charcount > 10.000": {
+            "main": [
+                [
+                    {
+                        "node": "Create a record",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Read/Write Files from Disk4",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Read/Write Files from Disk",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "get metadata": {
+            "main": [
+                [
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "setup metada": {
+            "main": [
+                [
+                    {
+                        "node": "If charcount > 10.000",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "is pdf ?": {
+            "main": [
+                [
+                    {
+                        "node": "Read/Write Files from Disk2",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Read/Write Files from Disk",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Code in JavaScript4",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "put in json format": {
+            "main": [
+                [
+                    {
+                        "node": "Merge",
+                        "type": "main",
+                        "index": 1
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "versionId": "ef0ae0cd-949f-4112-8988-10f94502955b",
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "YOUR_ID_HERE"
+    },
+    "id": "rsfEpS3z8LdYLZVL",
+    "tags": []
+}
