@@ -508,7 +508,7 @@
         },
         {
             "parameters": {
-                "jsCode": "// Le node reçoit un tableau d'items\nreturn items.map(item => {\n  // Le texte contient un JSON sous forme de chaîne\n  const raw = item.json.text;\n\n  // On parse la chaîne pour obtenir un JSON réel\n  const data = JSON.parse(raw);\n\n  // On ne garde que les champs désirés\n  return {\n    json: {\n      auteur: data.auteur || \"\",\n      genre: data.genre || \"\",\n      titre: data.titre || \"\"\n    }\n  };\n});\n"
+                "jsCode": "return items.map(item => {\nlet raw = item.json.text || \"\";\n\nraw = raw\n.replace(/```json/gi, \"\") \n.replace(/```/g, \"\")\n.trim();\n\nlet data;\n  try {\ndata = JSON.parse(raw);\n } catch (err) {\ndata = {};\n  }\n\n   return {\njson: {\nauteur: data.auteur || \"\",\ngenre: data.genre || \"\",\ntitre: data.titre || \"\"\n    }\n  };\n});\n"
             },
             "type": "n8n-nodes-base.code",
             "typeVersion": 2,
